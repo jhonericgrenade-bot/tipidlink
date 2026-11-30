@@ -32,6 +32,7 @@ const seedSavings = [
 ];
 
 // 2. GLOBAL STORE & STORAGE
+// [WEEK 3: DATABASE INTEGRATION] Local embedded persistence with AsyncStorage for transactions, bills, and budgets
 function StoreProvider({ children }) {
   const [items, setItems] = useState(seedTx), [bills, setBills] = useState(seedBills), [budgets, setBudgets] = useState(seedBudgets), [savings, setSavings] = useState(seedSavings), [user, setUser] = useState(null), [notice, setNotice] = useState(null);
 
