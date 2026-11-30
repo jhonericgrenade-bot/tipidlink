@@ -141,6 +141,7 @@ const TxRow = ({ item, onPress }) => {
 };
 
 // 4. SCREENS
+// [WEEK 4: AUTHENTICATION] User sign-in, session state, quick demo login, and secure sign-out
 function Login() {
   const { login } = useStore();
   const [email, setEmail] = useState('');
