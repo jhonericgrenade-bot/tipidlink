@@ -316,6 +316,7 @@ function Details({ route, navigation }) {
   );
 }
 
+// [WEEK 2: API INTEGRATION] Live FX rates fetch, loading spinner, error handling, offline caching & converter
 function CurrencyRates() {
   const [rates, setRates] = useState(null), [updated, setUpdated] = useState(''), [loading, setLoading] = useState(true), [error, setError] = useState(''), [amount, setAmount] = useState('1000');
   const load = async () => {
