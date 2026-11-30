@@ -9,14 +9,13 @@ const doc = new jsPDF({
   format: 'a4',
 });
 
-// Color Scheme (No emojis, 100% clean typography)
+// Color Scheme (100% clean typography, zero unicode emoji bugs)
 const PRIMARY = [15, 118, 110];       // Teal #0f766e
 const PRIMARY_DARK = [13, 90, 84];    // Dark Teal #0d5a54
 const TEXT_DARK = [15, 23, 42];       // Slate Dark #0f172a
 const TEXT_MUTED = [71, 85, 105];     // Slate Muted #475569
 const BG_LIGHT = [248, 250, 252];     // Slate 50 #f8fafc
 const BORDER_COLOR = [203, 213, 225]; // Border #cbd5e1
-const CALLOUT_BG = [240, 253, 250];   // Light Teal #f0fdfa
 
 let curY = 14;
 
@@ -32,29 +31,31 @@ doc.text('TEAM RENE - TIPIDLINK MOBILE APP', 14, 11);
 doc.setFont('helvetica', 'normal');
 doc.setFontSize(8.5);
 doc.setTextColor(204, 251, 241);
-doc.text('MAD Assessment: Step-by-Step Defense Guide & Code Navigator (App.js)', 14, 18);
+doc.text('MAD Assessment: 100% Complete Feature Defense Guide & Code Navigator (App.js)', 14, 18);
 doc.text('Framework: React Native / Expo Go | Author: TEAM RENE', 196, 18, { align: 'right' });
 
 curY = 32;
 
-// SECTION 1: QUICK CODE NAVIGATOR TABLE
+// SECTION 1: COMPLETE CODE NAVIGATOR TABLE (ALL 10 APP MODULES)
 doc.setFont('helvetica', 'bold');
-doc.setFontSize(11);
+doc.setFontSize(10.5);
 doc.setTextColor(...PRIMARY_DARK);
-doc.text('1. QUICK CODE NAVIGATOR (MOBILE/APP.JS AT A GLANCE)', 14, curY);
+doc.text('1. COMPLETE CODE NAVIGATOR (EVERY MODULE & FEATURE IN APP.JS)', 14, curY);
 curY += 4;
 
-const navHeaders = ['Milestone / Feature', 'Line in App.js', 'Core Function / Identifier', 'Purpose / What It Does'];
+const navHeaders = ['Module / Feature', 'Line in App.js', 'Core Function / Identifier', 'Purpose / What It Does'];
 const navRows = [
   ['Week 1: Navigation Stack', 'Line 9 & Lines 425-446', 'createNativeStackNavigator()', 'Manages the 7 core screens and native back transitions'],
-  ['Week 1: Parameter Passing', 'Line 212 & Line 238', 'navigation.navigate & route.params.id', 'Transfers clicked transaction ID to the Details screen'],
+  ['Week 1: Parameter Passing', 'Line 212 & Line 238', 'navigation.navigate & route.params.id', 'Transfers clicked transaction ID to Details screen'],
   ['Week 2: Live REST API', 'Lines 277-305', 'fetch(open.er-api.com/v6/latest/PHP)', 'Retrieves real-time foreign exchange currency rates'],
   ['Week 2: Offline API Cache', 'Line 285 & Lines 287-290', 'AsyncStorage.setItem(K.FX, ...)', 'Caches rates so currency converter works offline'],
   ['Week 3: Database Storage', 'Line 11 & Lines 35-43', 'AsyncStorage (K.TX, K.BILLS, etc.)', 'Embedded NoSQL key-value persistence for all data'],
-  ['Week 4: Authentication', 'Lines 130-155 & 430-444', 'function Login() & user state', 'Conditional auth routing & Quick Demo Login'],
-  ['Financial Math (Funds)', 'Lines 159-161', 'income - expense = remaining', 'Calculates Family Funds using array filter & reduce'],
-  ['Bill Payment Auto-Deduct', 'Lines 55-68', 'payBill(id) -> new Expense tx', 'Deducts money from funds & updates budget category'],
-  ['Dynamic Budget Tracker', 'Lines 338-340', 'spent / b.limit * 100', 'Calculates category expense utilization in real time']
+  ['Week 4: Authentication', 'Lines 130-155 & 430-444', 'function Login() & user state', 'Conditional auth routing, Demo Login, and Sign Out'],
+  ['Transactions (CRUD)', 'Lines 187-274', 'addTx, updateTx, removeTx', 'Add with category picker, edit title/amount, delete'],
+  ['Household Bills Module', 'Lines 355-391', 'function Bills() & payBill / unpayBill', 'Add bills, pay & deduct funds, undo & restore funds'],
+  ['Monthly Budgets Module', 'Lines 323-353', 'function Budgets() & setBudgetLimit', 'Dynamic spending tally, progress bar & over-budget alert'],
+  ['Savings Goals Module', 'Lines 393-422', 'function Savings() & depositSavings', 'Track goal progress, deposit funds & set target goals'],
+  ['Financial Math (Funds)', 'Lines 159-161', 'income - expense = remaining', 'Calculates Family Funds using array filter & reduce']
 ];
 
 autoTable(doc, {
@@ -77,9 +78,9 @@ curY = doc.lastAutoTable.finalY + 8;
 
 // SECTION 2: WEEKLY ORAL DEFENSE Q&A (THE 4 SYLLABUS TASKS)
 doc.setFont('helvetica', 'bold');
-doc.setFontSize(11);
+doc.setFontSize(10.5);
 doc.setTextColor(...PRIMARY_DARK);
-doc.text('2. ORAL DEFENSE Q&A: WEEKLY SYLLABUS MILESTONES', 14, curY);
+doc.text('2. ORAL DEFENSE Q&A: THE 4 WEEKLY SYLLABUS TASKS', 14, curY);
 curY += 4;
 
 const qaHeaders = ['Week / Question', 'Code Location', 'Technical Explanation', 'Exact Answer to Say to Sir'];
@@ -89,12 +90,12 @@ const qaRows = [
     'WEEK 1: NAVIGATION\n\nQ1: Anong library ang gamit sa navigation at paano ito naka-setup?',
     'mobile/App.js\n\nLine 9 &\nLines 425-446',
     'Gumamit ng @react-navigation/native-stack. In-initialize ang Stack sa Line 9 at binalot sa NavigationContainer sa Line 425. May 7 screens: Dashboard, Transactions, Details, FX Rates, Budgets, Bills, at Savings.',
-    '"Sir, we used React Navigation Native Stack. We wrapped the application inside NavigationContainer and configured Stack.Navigator to manage 7 distinct screens with native back transitions and headers."'
+    '"Sir, we used React Navigation Native Stack. We configured Stack.Navigator inside NavigationContainer to manage 7 distinct screens with native back transitions and headers."'
   ],
   [
-    'WEEK 1: PARAMETER PASSING\n\nQ2: Paano nagpapasa ng data o parameters sa pagitan ng screens?',
+    'WEEK 1: PARAMETER PASSING\n\nQ2: Paano nagpapasa ng data sa pagitan ng screens?',
     'mobile/App.js\n\nLine 212 (Send)\nLine 238 (Read)',
-    'Sa Transactions screen (Line 212), ipinapasa ang record ID via:\nnavigation.navigate(\'Transaction Details\', { id: item.id }).\nSa Details screen (Line 238), binabasa ito via route.params.id.',
+    'Sa Transactions screen (Line 212), ipinapasa ang ID via navigation.navigate(\'Transaction Details\', { id: item.id }). Sa Details screen (Line 238), binabasa ito gamit ang route.params.id.',
     '"Sir, we pass the clicked transaction ID through navigation.navigate with an ID payload. The Transaction Details screen receives it using route.params.id to look up and render the selected record."'
   ],
   // Week 2
@@ -150,41 +151,59 @@ autoTable(doc, {
 
 curY = doc.lastAutoTable.finalY + 8;
 
-// SECTION 3: CORE FINANCIAL LOGIC DEFENSE
-if (curY > 230) { doc.addPage(); curY = 16; }
+// SECTION 3: ALL INDIVIDUAL FEATURES (BILLS, SAVINGS, TRANSACTIONS, BUDGETS)
+if (curY > 215) { doc.addPage(); curY = 16; }
 
 doc.setFont('helvetica', 'bold');
-doc.setFontSize(11);
+doc.setFontSize(10.5);
 doc.setTextColor(...PRIMARY_DARK);
-doc.text('3. CORE FINANCIAL CALCULATIONS & LEDGER INTEGRATION', 14, curY);
+doc.text('3. DETAILED DEFENSE FOR SPECIFIC FEATURES & BUSINESS LOGIC', 14, curY);
 curY += 4;
 
-const mathHeaders = ['Feature / Calculation', 'Code Lines in App.js', 'Code Implementation Details', 'What to Explain to Sir'];
-const mathRows = [
+const featureHeaders = ['Feature / Module', 'Code Lines in App.js', 'How the Code Works', 'What to Explain to Sir'];
+const featureRows = [
   [
-    'Remaining Family Funds Computation',
+    'Household Bills:\nPayment Auto-Deduct',
+    'Lines 55-68\n(payBill) &\nLines 355-391 (Bills)',
+    'Kapag pinindot ang [Pay Bill], gumagawa ito ng linked Expense transaction (Line 64) matching the category (e.g. Meralco -> Electricity). Awtomatikong nababawas sa Family Funds at gumagalaw ang Budget bar.',
+    '"Sir, paying a bill automatically generates a linked Expense transaction with category mapping. This immediately deducts from Family Funds and updates the corresponding budget tracker simultaneously."'
+  ],
+  [
+    'Household Bills:\nPayment Reversal / Undo',
+    'Lines 70-75\n(unpayBill) &\nLine 370',
+    'Kapag pinindot ang [Paid (Tap to Undo)], binubura ang ginawang expense transaction gamit ang stored txId at ibinabalik ang pera sa Family Funds. Babalik sa status na PENDING.',
+    '"Sir, our bill payment supports full fund reversal. Tapping undo safely removes the linked transaction, restores the exact funds to the Dashboard, and marks the bill back to pending."'
+  ],
+  [
+    'Savings Goals:\nFund Deposit & Allocation',
+    'Lines 85-92\n(depositSavings) &\nLines 393-422 (Savings)',
+    'Ang pag-deposit sa savings goal ay lumilikha ng Expense transaction upang ihiwalay ang pera mula sa Remaining Funds, at dinadagdagan ang goal current balance. May progress bar at target adjustment.',
+    '"Sir, depositing into a savings goal sets aside money from Family Funds as an allocated expense. This ensures savings are reserved and prevents the household from accidentally overspending."'
+  ],
+  [
+    'Transactions Management:\nCRUD & Verification',
+    'Lines 187-274\n(Transactions &\nDetails)',
+    'Full CRUD: Add (Line 200), Edit title and amount (Line 245), at Delete (Line 250). Bawat action ay may verification alert dialog bago i-commit upang maiwasan ang maling input.',
+    '"Sir, our transaction ledger supports complete CRUD with client-side verification. Every save, update, or deletion requires user confirmation to maintain data accuracy."'
+  ],
+  [
+    'Dynamic Monthly Budgets:\nThreshold Alerts',
+    'Lines 323-353\n(Budgets)',
+    'Kino-compute ang nagastos gamit ang filter() sa transactions matching b.category. Kinukuha ang percentage: (spent / b.limit) * 100. Kapag lumagpas sa limit, nagiging pula at lumalabas ang warning alert.',
+    '"Sir, our budget meter dynamically aggregates all matching expenses and calculates percentage utilization. If expenses exceed the limit, it flags an over-budget visual warning."'
+  ],
+  [
+    'Remaining Family Funds:\nReal-Time Math',
     'Lines 159-161\n(Dashboard)',
-    'const income = items.filter(x => x.type === \'Income\').reduce((a, x) => a + x.amount, 0);\nconst expense = items.filter(x => x.type === \'Expense\').reduce((a, x) => a + x.amount, 0);\nconst remaining = income - expense;',
-    '"Sir, we dynamically calculate funds using JavaScript array filter and reduce methods. Remaining funds equal total income minus total expenses in real time."'
-  ],
-  [
-    'Bill Payment Auto-Deduction & Budget Sync',
-    'Lines 55-68\n(payBill)',
-    'Sa Line 64, ang payBill() ay awtomatikong gumagawa ng Expense transaction na may tamang category (Electricity, Water, etc.). Nababawasan ang Remaining Funds at gumagalaw ang matching Budget bar.',
-    '"Sir, paying a bill automatically generates a linked Expense transaction with category mapping. This deducts from Family Funds and updates the corresponding budget tracker simultaneously."'
-  ],
-  [
-    'Dynamic Monthly Budget Utilization',
-    'Lines 338-340\n(Budgets)',
-    'Kino-compute ang nagastos gamit ang filter() sa transactions matching b.category. Kinukuha ang percentage: (spent / b.limit) * 100. Kapag lumagpas, lumalabas ang warning alert.',
-    '"Sir, our budget meter dynamically aggregates all matching expenses and calculates percentage utilization. If expenses exceed the limit, it flags an over-budget visual alert."'
+    'income = suma ng Income tx gamit ang reduce(). expense = suma ng Expense tx gamit ang reduce(). remaining = income - expense. Nagpapakita ng status kung "On track" o "Over budget".',
+    '"Sir, our financial math is computed reactively on every render using array filter and reduce. Remaining funds equal total income minus total expenses in real time."'
   ]
 ];
 
 autoTable(doc, {
   startY: curY,
-  head: [mathHeaders],
-  body: mathRows,
+  head: [featureHeaders],
+  body: featureRows,
   theme: 'grid',
   headStyles: { fillColor: PRIMARY, textColor: 255, fontStyle: 'bold', fontSize: 7.5 },
   bodyStyles: { textColor: TEXT_DARK, fontSize: 7, cellPadding: 2.5, lineColor: BORDER_COLOR, lineWidth: 0.15 },
@@ -200,15 +219,15 @@ autoTable(doc, {
 curY = doc.lastAutoTable.finalY + 8;
 
 // SECTION 4: LIVE DEMO CHECKLIST (WHAT TO TAP ON PHONE)
-if (curY > 230) { doc.addPage(); curY = 16; }
+if (curY > 215) { doc.addPage(); curY = 16; }
 
 doc.setFont('helvetica', 'bold');
-doc.setFontSize(11);
+doc.setFontSize(10.5);
 doc.setTextColor(...PRIMARY_DARK);
-doc.text('4. LIVE DEMO CHECKLIST: EXACT PHONE ACTIONS FOR EACH MILESTONE', 14, curY);
+doc.text('4. LIVE DEMO CHECKLIST: EXACT PHONE ACTIONS FOR EACH FEATURE', 14, curY);
 curY += 4;
 
-const demoHeaders = ['Milestone to Demo', 'Step-by-Step Buttons to Press on Phone', 'What Sir Will See on Screen'];
+const demoHeaders = ['Feature / Milestone to Demo', 'Step-by-Step Buttons to Press on Phone', 'What Sir Will See on Screen'];
 const demoRows = [
   [
     'Week 1: Navigation & Params',
@@ -229,6 +248,16 @@ const demoRows = [
     'Week 4: Authentication',
     '1. Sa Dashboard, pindutin ang [Logout] button sa upper-right.\n2. I-confirm ang sign out dialog.\n3. Sa Login screen, pindutin ang [Demo Login (Maria Santos)].',
     'Babalik agad sa Login screen (protektado ang dashboard). Pagpindot ng Demo Login, isang tap lang ay agad makakapasok ulit sa Dashboard.'
+  ],
+  [
+    'Household Bills Payment',
+    '1. Pindutin ang [Bills] sa dashboard.\n2. Pindutin ang [Pay Bill & Deduct Funds] sa Meralco bill.\n3. I-confirm ang dialog.\n4. Bumalik sa Dashboard.',
+    'Makikitang naging PAID ang bill, at sa Dashboard ay nabawasan ang Remaining Family Funds ng eksaktong halaga ng Meralco bill!'
+  ],
+  [
+    'Savings Goal Deposit',
+    '1. Pindutin ang [Savings] sa dashboard.\n2. Pindutin ang [Deposit Funds] sa Emergency Fund.\n3. Mag-type ng 2000 at i-confirm.\n4. Tingnan ang progress bar.',
+    'Gagalaw ang progress bar at tataas ang percentage ng savings. Sa Dashboard, nabawas din ang 2,000 mula sa Family Funds bilang allocated savings.'
   ]
 ];
 
@@ -240,8 +269,8 @@ autoTable(doc, {
   headStyles: { fillColor: PRIMARY, textColor: 255, fontStyle: 'bold', fontSize: 7.5 },
   bodyStyles: { textColor: TEXT_DARK, fontSize: 7, cellPadding: 2.5, lineColor: BORDER_COLOR, lineWidth: 0.15 },
   columnStyles: {
-    0: { cellWidth: 38, fontStyle: 'bold' },
-    1: { cellWidth: 74 },
+    0: { cellWidth: 42, fontStyle: 'bold' },
+    1: { cellWidth: 70 },
     2: { cellWidth: 70, textColor: [4, 120, 87] }
   },
   margin: { left: 14, right: 14 }
@@ -266,4 +295,4 @@ const pdfBuffer = Buffer.from(doc.output('arraybuffer'));
 fs.writeFileSync(outMobile, pdfBuffer);
 fs.writeFileSync(outPublic, pdfBuffer);
 
-console.log(`Clean PDF generated successfully: ${outMobile} (${(pdfBuffer.length / 1024).toFixed(1)} KB, ${totalPages} pages)`);
+console.log(`Exhaustive PDF generated successfully: ${outMobile} (${(pdfBuffer.length / 1024).toFixed(1)} KB, ${totalPages} pages)`);
