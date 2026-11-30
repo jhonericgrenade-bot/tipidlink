@@ -21,18 +21,11 @@ const seedBills = [
   { id: 'b-2', name: 'Maynilad Water Services', amount: 1150, due: 'Nov 02', paid: true, txId: null },
   { id: 'b-3', name: 'Converge Fiber Internet', amount: 1500, due: 'Nov 05', paid: false, txId: null },
 ];
-const seedBudgets = [
-  { id: 'bg-1', name: 'Groceries & Palengke', category: 'Groceries', limit: 16000 },
-  { id: 'bg-2', name: 'Electricity (Meralco)', category: 'Electricity', limit: 4500 },
-  { id: 'bg-3', name: 'Transportation & Fuel', category: 'Transportation', limit: 5000 },
-];
-const seedSavings = [
-  { id: 'sv-1', name: 'Family Emergency Fund', current: 68500, target: 100000 },
-  { id: 'sv-2', name: 'Holiday Noche Buena Fund', current: 12000, target: 15000 },
-];
+const seedBudgets = [{ id: 'bg-1', name: 'Groceries & Palengke', category: 'Groceries', limit: 16000 }, { id: 'bg-2', name: 'Electricity (Meralco)', category: 'Electricity', limit: 4500 }, { id: 'bg-3', name: 'Transportation & Fuel', category: 'Transportation', limit: 5000 }];
+const seedSavings = [{ id: 'sv-1', name: 'Family Emergency Fund', current: 68500, target: 100000 }, { id: 'sv-2', name: 'Holiday Noche Buena Fund', current: 12000, target: 15000 }];
 
 // 2. GLOBAL STORE & STORAGE
-// [WEEK 3: DATABASE INTEGRATION] Local embedded persistence with AsyncStorage for transactions, bills, and budgets
+// [WEEK 3: DATABASE INTEGRATION] Local embedded persistence with AsyncStorage
 function StoreProvider({ children }) {
   const [items, setItems] = useState(seedTx), [bills, setBills] = useState(seedBills), [budgets, setBudgets] = useState(seedBudgets), [savings, setSavings] = useState(seedSavings), [user, setUser] = useState(null), [notice, setNotice] = useState(null);
 
@@ -49,24 +42,16 @@ function StoreProvider({ children }) {
   const flash = msg => { setNotice(msg); setTimeout(() => setNotice(null), 3500); };
   const save = (k, v, setFn) => { setFn(v); AsyncStorage.setItem(k, JSON.stringify(v)); };
 
-  const login = (email, name) => {
-    const u = { email, name: name || email.split('@')[0] };
-    save(K.USER, u, setUser);
-    flash(`Welcome, ${u.name}! Session established.`);
-  };
-
-  const logout = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to log out of TipidLink?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Sign Out', style: 'destructive', onPress: () => { setUser(null); AsyncStorage.removeItem(K.USER); flash('Signed out successfully.'); } }
-    ]);
-  };
+  const login = (email, name) => { const u = { email, name: name || email.split('@')[0] }; save(K.USER, u, setUser); flash(`Welcome, ${u.name}! Session active.`); };
+  const logout = () => Alert.alert('Sign Out', 'Log out of TipidLink?', [
+    { text: 'Cancel', style: 'cancel' },
+    { text: 'Sign Out', style: 'destructive', onPress: () => { setUser(null); AsyncStorage.removeItem(K.USER); flash('Signed out.'); } }
+  ]);
 
   const addTx = tx => { save(K.TX, [tx, ...items], setItems); flash('Transaction saved! Record stored locally.'); };
   const updateTx = (id, patch) => { save(K.TX, items.map(i => i.id === id ? { ...i, ...patch } : i), setItems); flash('Transaction updated!'); };
   const removeTx = id => { save(K.TX, items.filter(i => i.id !== id), setItems); flash('Transaction deleted!'); };
 
-  // Bill payment: automatically adds expense transaction, deducting from Family Funds & moving the budget!
   const payBill = id => {
     const b = bills.find(x => x.id === id); if (!b) return;
     const txId = 'tx-b-' + Date.now();
@@ -141,53 +126,26 @@ const TxRow = ({ item, onPress }) => {
 };
 
 // 4. SCREENS
-// [WEEK 4: AUTHENTICATION] User sign-in, session state, quick demo login, and secure sign-out
+// [WEEK 4: AUTHENTICATION] User sign-in, session state, quick demo login & sign-out
 function Login() {
   const { login } = useStore();
-  const [email, setEmail] = useState('');
-  const [pass, setPass] = useState('');
-
+  const [email, setEmail] = useState(''), [pass, setPass] = useState('');
   const submit = () => {
-    if (!email.trim() || !pass.trim()) {
-      return Alert.alert('Required Fields', 'Please enter your email and password to proceed.');
-    }
+    if (!email.trim() || !pass.trim()) return Alert.alert('Required Fields', 'Please enter your email and password.');
     login(email.trim());
   };
-
   return (
     <Screen><ScrollView contentContainerStyle={[s.page, { justifyContent: 'center', flexGrow: 1 }]}>
       <View style={[s.box, { padding: 20 }]}>
         <Text style={s.eyebrow}>TEAM RENE • MAD PROJECT 🇵🇭</Text>
         <Text style={s.title}>TipidLink Mobile</Text>
         <Text style={s.sub}>Smart Family Budgeting & Expense Tracker</Text>
-
         <Text style={[s.label, { marginTop: 18 }]}>Email Address</Text>
-        <TextInput
-          style={s.input}
-          placeholder="e.g. maria@tipidlink.ph"
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          keyboardType="email-address"
-        />
-
+        <TextInput style={s.input} placeholder="e.g. maria@tipidlink.ph" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" />
         <Text style={s.label}>Password</Text>
-        <TextInput
-          style={s.input}
-          placeholder="••••••••"
-          value={pass}
-          onChangeText={setPass}
-          secureTextEntry
-        />
-
-        <Pressable style={s.primaryBtn} onPress={submit}>
-          <Text style={s.primaryBtnText}>Sign In to Account</Text>
-        </Pressable>
-
-        <Pressable
-          style={[s.primaryBtn, { backgroundColor: '#0284c7', marginTop: 8 }]}
-          onPress={() => login('maria@tipidlink.ph', 'Maria Santos')}
-        >
+        <TextInput style={s.input} placeholder="••••••••" value={pass} onChangeText={setPass} secureTextEntry />
+        <Pressable style={s.primaryBtn} onPress={submit}><Text style={s.primaryBtnText}>Sign In to Account</Text></Pressable>
+        <Pressable style={[s.primaryBtn, { backgroundColor: '#0284c7', marginTop: 8 }]} onPress={() => login('maria@tipidlink.ph', 'Maria Santos')}>
           <Text style={s.primaryBtnText}>⚡ Demo Login (Maria Santos)</Text>
         </Pressable>
         <Text style={[s.sub, { textAlign: 'center', marginTop: 10 }]}>Week 4: Mobile Authentication & Session</Text>
@@ -210,9 +168,7 @@ function Dashboard({ navigation }) {
           <Text style={s.title}>Welcome, {user?.name || 'Maria'}!</Text>
           <Text style={s.sub}>Your shared family budget at a glance.</Text>
         </View>
-        <Pressable style={s.smallBtn} onPress={logout}>
-          <Text style={[s.smallBtnText, { color: '#e11d48' }]}>🚪 Logout</Text>
-        </Pressable>
+        <Pressable style={s.smallBtn} onPress={logout}><Text style={[s.smallBtnText, { color: '#e11d48' }]}>🚪 Logout</Text></Pressable>
       </View>
       <View style={s.balance}><Text style={s.balanceLight}>Remaining Family Funds</Text><Text style={s.balanceNum}>{php(remaining)}</Text><Text style={s.balanceLight}>{remaining >= 0 ? '✓ On track' : '⚠️ Over budget'}</Text></View>
       <View style={s.row}><View style={s.card}><Text style={s.sub}>Income</Text><Text style={[s.amount, s.good]}>{php(income)}</Text></View><View style={s.card}><Text style={s.sub}>Expenses</Text><Text style={[s.amount, s.bad]}>{php(expense)}</Text></View></View>
@@ -241,7 +197,7 @@ function Transactions({ navigation }) {
       { text: 'Save', onPress: () => {
         addTx({ id: 'tx-' + Date.now(), type, title: title.trim(), amount: num, category: cat, date: 'Today', method: 'GCash' });
         setTitle(''); setAmount(''); setModal(false);
-        Alert.alert('Transaction Saved!', `Successfully recorded ${php(num)} under ${cat}.`);
+        Alert.alert('Transaction Saved!', `Recorded ${php(num)} under ${cat}.`);
       }},
     ]);
   };
@@ -291,7 +247,6 @@ function Details({ route, navigation }) {
       { text: 'Save', onPress: () => { updateTx(tx.id, { title: title.trim(), amount: num }); setEdit(false); } }
     ]);
   };
-
   const handleDelete = () => Alert.alert('Delete Record?', `Remove "${tx.title}"?`, [
     { text: 'Cancel', style: 'cancel' },
     { text: 'Delete', style: 'destructive', onPress: () => { removeTx(tx.id); navigation.goBack(); } }
@@ -365,7 +320,6 @@ function CurrencyRates() {
   );
 }
 
-// 5. BUDGETS (MOVES DYNAMICALLY WHEN TRANSACTION MATCHES CATEGORY)
 function Budgets() {
   const { budgets, items, setBudgetLimit } = useStore();
   const [target, setTarget] = useState(null), [val, setVal] = useState('');
@@ -381,12 +335,7 @@ function Budgets() {
     <Screen><ScrollView contentContainerStyle={s.page}>
       <Banner /><Text style={s.title}>Monthly Budgets</Text><Text style={s.sub}>Budgets dynamically update according to assigned transactions.</Text>
       {budgets.map(b => {
-        // Automatically tallies expenses assigned to this category
-        const spent = items.filter(x => x.type === 'Expense' && (
-          x.category.toLowerCase() === b.category.toLowerCase() ||
-          x.title.toLowerCase().includes(b.category.toLowerCase()) ||
-          b.name.toLowerCase().includes(x.category.toLowerCase())
-        )).reduce((a, x) => a + x.amount, 0);
+        const spent = items.filter(x => x.type === 'Expense' && (x.category.toLowerCase() === b.category.toLowerCase() || x.title.toLowerCase().includes(b.category.toLowerCase()) || b.name.toLowerCase().includes(x.category.toLowerCase()))).reduce((a, x) => a + x.amount, 0);
         const pc = b.limit > 0 ? Math.min(100, Math.round((spent / b.limit) * 100)) : 0;
         const isOver = spent > b.limit;
         return (
@@ -403,34 +352,17 @@ function Budgets() {
   );
 }
 
-// 6. HOUSEHOLD BILLS
 function Bills() {
   const { bills, payBill, unpayBill, addBill } = useStore();
   const [modal, setModal] = useState(false), [name, setName] = useState(''), [amount, setAmount] = useState(''), [due, setDue] = useState('');
-
-  const handlePay = b => Alert.alert('Verify Payment', `Pay ${php(b.amount)} for "${b.name}"?\n\n⚠️ Deducts ${php(b.amount)} from Family Funds.`, [
-    { text: 'Cancel', style: 'cancel' },
-    { text: 'Confirm & Deduct', onPress: () => payBill(b.id) }
-  ]);
-  const handleUndo = b => Alert.alert('Undo Payment', `Revert payment for "${b.name}" and restore ${php(b.amount)} to Family Funds?`, [
-    { text: 'Cancel', style: 'cancel' },
-    { text: 'Undo & Restore', onPress: () => unpayBill(b.id) }
-  ]);
-
+  const handlePay = b => Alert.alert('Verify Payment', `Pay ${php(b.amount)} for "${b.name}"?\n\n⚠️ Deducts from Family Funds.`, [{ text: 'Cancel', style: 'cancel' }, { text: 'Confirm & Deduct', onPress: () => payBill(b.id) }]);
+  const handleUndo = b => Alert.alert('Undo Payment', `Restore ${php(b.amount)} to Family Funds?`, [{ text: 'Cancel', style: 'cancel' }, { text: 'Undo & Restore', onPress: () => unpayBill(b.id) }]);
   const handleSaveBill = () => {
     if (!name.trim()) return Alert.alert('Verification Error', 'Please enter a bill name.');
     const num = parseFloat(amount);
     if (isNaN(num) || num <= 0) return Alert.alert('Verification Error', 'Please enter a valid amount > 0.');
-    Alert.alert('Confirm New Bill', `Add "${name.trim()}" for ${php(num)}?`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Save Bill', onPress: () => {
-        addBill(name.trim(), num, due.trim());
-        setName(''); setAmount(''); setDue(''); setModal(false);
-        Alert.alert('Bill Saved!', `Successfully recorded "${name.trim()}".`);
-      }}
-    ]);
+    Alert.alert('Confirm New Bill', `Add "${name.trim()}" for ${php(num)}?`, [{ text: 'Cancel', style: 'cancel' }, { text: 'Save Bill', onPress: () => { addBill(name.trim(), num, due.trim()); setName(''); setAmount(''); setDue(''); setModal(false); } }]);
   };
-
   return (
     <Screen><ScrollView contentContainerStyle={s.page}>
       <Banner /><Text style={s.title}>Household Bills</Text><Text style={s.sub}>Paying a bill automatically deducts from Family Funds.</Text>
@@ -447,7 +379,7 @@ function Bills() {
       <Modal visible={modal} transparent animationType="slide">
         <View style={s.modalOverlay}><View style={s.modalBox}>
           <Text style={s.modalTitle}>Add Household Bill</Text>
-          <Text style={s.label}>BILL NAME / SERVICE *</Text><TextInput style={s.input} placeholder="e.g. Converge Fiber, Manila Water" value={name} onChangeText={setName} />
+          <Text style={s.label}>BILL NAME / SERVICE *</Text><TextInput style={s.input} placeholder="e.g. Converge, Manila Water" value={name} onChangeText={setName} />
           <Text style={s.label}>AMOUNT (₱) *</Text><TextInput style={s.input} placeholder="0.00" keyboardType="decimal-pad" value={amount} onChangeText={setAmount} />
           <Text style={s.label}>DUE DATE</Text><TextInput style={s.input} placeholder="e.g. Nov 20" value={due} onChangeText={setDue} />
           <Pressable style={s.primaryBtn} onPress={handleSaveBill}><Text style={s.primaryBtnText}>✓ Verify & Save Bill</Text></Pressable>
@@ -458,7 +390,6 @@ function Bills() {
   );
 }
 
-// 7. SAVINGS GOALS
 function Savings() {
   const { savings, depositSavings, setSavingsTarget } = useStore();
   const [goal, setGoal] = useState(null), [mode, setMode] = useState('deposit'), [val, setVal] = useState('');
@@ -466,15 +397,9 @@ function Savings() {
     const num = parseFloat(val);
     if (isNaN(num) || num <= 0) return Alert.alert('Verification Error', 'Enter valid amount > 0.');
     if (mode === 'deposit') {
-      Alert.alert('Confirm Deposit', `Deposit ${php(num)} into "${goal.name}"?\n\n⚠️ Deducts ${php(num)} from Family Funds.`, [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Confirm & Deposit', onPress: () => { depositSavings(goal.id, num); setGoal(null); } }
-      ]);
+      Alert.alert('Confirm Deposit', `Deposit ${php(num)} into "${goal.name}"?\n\n⚠️ Deducts from Family Funds.`, [{ text: 'Cancel', style: 'cancel' }, { text: 'Confirm & Deposit', onPress: () => { depositSavings(goal.id, num); setGoal(null); } }]);
     } else {
-      Alert.alert('Confirm Target', `Set target for "${goal.name}" to ${php(num)}?`, [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Save Target', onPress: () => { setSavingsTarget(goal.id, num); setGoal(null); } }
-      ]);
+      Alert.alert('Confirm Target', `Set target for "${goal.name}" to ${php(num)}?`, [{ text: 'Cancel', style: 'cancel' }, { text: 'Save Target', onPress: () => { setSavingsTarget(goal.id, num); setGoal(null); } }]);
     }
   };
   return (
@@ -491,12 +416,12 @@ function Savings() {
           </View>
         );
       })}
-      <ValueModal visible={!!goal} title={mode === 'deposit' ? `Deposit to: ${goal?.name}` : `Set Target: ${goal?.name}`} value={val} setValue={setVal} onConfirm={handleConfirm} onCancel={() => setGoal(null)} />
+      <ValueModal visible={!!goal} title={mode === 'deposit' ? `Deposit: ${goal?.name}` : `Target: ${goal?.name}`} value={val} setValue={setVal} onConfirm={handleConfirm} onCancel={() => setGoal(null)} />
     </ScrollView></Screen>
   );
 }
 
-// 5. APP NAVIGATION & COMPACT STYLES
+// 5. [WEEK 1: NAVIGATION] APP NAVIGATION & COMPACT STYLES
 function MainNavigator() {
   const { user } = useStore();
   return (
@@ -521,13 +446,7 @@ function MainNavigator() {
   );
 }
 
-export default function App() {
-  return (
-    <StoreProvider>
-      <MainNavigator />
-    </StoreProvider>
-  );
-}
+export default function App() { return <StoreProvider><MainNavigator /></StoreProvider>; }
 
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: '#f8fafc' }, page: { padding: 16, paddingBottom: 40 },
@@ -537,8 +456,7 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', gap: 10, marginTop: 10 }, rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   card: { flex: 1, padding: 12, borderRadius: 12, backgroundColor: '#fff', borderWidth: 1, borderColor: '#e2e8f0' }, cardTitle: { fontSize: 15, fontWeight: '800', color: '#0f172a' },
   amount: { fontSize: 15, fontWeight: '800', marginTop: 3 }, good: { color: '#059669', fontWeight: '800' }, bad: { color: '#e11d48', fontWeight: '800' }, goodBg: { backgroundColor: '#d1fae5' }, badBg: { backgroundColor: '#ffe4e6' },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, action: { width: '48%', backgroundColor: '#fff', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#e2e8f0' },
-  actionIcon: { fontSize: 18, color: '#0f766e', fontWeight: '800' }, actionText: { color: '#334155', fontSize: 12, fontWeight: '700', marginTop: 3 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, action: { width: '48%', backgroundColor: '#fff', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#e2e8f0' }, actionIcon: { fontSize: 18, color: '#0f766e', fontWeight: '800' }, actionText: { color: '#334155', fontSize: 12, fontWeight: '700', marginTop: 3 },
   box: { backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: '#e2e8f0', padding: 14, marginTop: 10 },
   primaryBtn: { alignItems: 'center', backgroundColor: '#0f766e', borderRadius: 10, padding: 12, marginTop: 10 }, primaryBtnText: { color: '#fff', fontSize: 13, fontWeight: '800' },
   cancelBtn: { alignItems: 'center', padding: 8, marginTop: 2 }, cancelText: { color: '#64748b', fontWeight: '700' },
@@ -546,17 +464,12 @@ const s = StyleSheet.create({
   smallBtn: { backgroundColor: '#f1f5f9', borderWidth: 1, borderColor: '#cbd5e1', borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 }, smallBtnText: { fontSize: 11, fontWeight: '700', color: '#0f766e' },
   track: { height: 8, borderRadius: 8, backgroundColor: '#e2e8f0', overflow: 'hidden', marginVertical: 6 }, fill: { height: '100%', backgroundColor: '#10b981', borderRadius: 8 },
   badge: { fontSize: 10, fontWeight: '800', paddingHorizontal: 6, paddingVertical: 3, borderRadius: 6 }, badgePaid: { backgroundColor: '#d1fae5', color: '#059669' }, badgeUnpaid: { backgroundColor: '#ffe4e6', color: '#e11d48' },
-  txRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#e2e8f0', padding: 10, marginBottom: 8 },
-  circle: { height: 32, width: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' }, circleText: { fontSize: 14, fontWeight: '800' },
-  txTitle: { color: '#1e293b', fontSize: 13, fontWeight: '700' }, txAmount: { fontSize: 13, fontWeight: '800' },
-  hero: { borderRadius: 16, padding: 16, marginBottom: 10 }, heroTitle: { fontSize: 20, color: '#0f172a', fontWeight: '800', marginTop: 4 }, heroNum: { fontSize: 24, marginTop: 6 },
+  txRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#fff', borderRadius: 12, borderWidth: 1, borderColor: '#e2e8f0', padding: 10, marginBottom: 8 }, circle: { height: 32, width: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' }, circleText: { fontSize: 14, fontWeight: '800' },
+  txTitle: { color: '#1e293b', fontSize: 13, fontWeight: '700' }, txAmount: { fontSize: 13, fontWeight: '800' }, hero: { borderRadius: 16, padding: 16, marginBottom: 10 }, heroTitle: { fontSize: 20, color: '#0f172a', fontWeight: '800', marginTop: 4 }, heroNum: { fontSize: 24, marginTop: 6 },
   label: { color: '#64748b', fontSize: 10, fontWeight: '800', marginTop: 8, textTransform: 'uppercase' }, input: { borderColor: '#cbd5e1', borderWidth: 1, borderRadius: 8, padding: 8, color: '#1e293b', fontSize: 14, marginTop: 3, backgroundColor: '#f8fafc' },
-  typeRow: { flexDirection: 'row', gap: 8, marginTop: 6 }, typeBtn: { flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center', borderWidth: 1, borderColor: '#e2e8f0', backgroundColor: '#f8fafc' },
-  typeExpenseActive: { backgroundColor: '#ffe4e6', borderColor: '#e11d48' }, typeIncomeActive: { backgroundColor: '#d1fae5', borderColor: '#059669' }, typeText: { fontWeight: '800', fontSize: 12, color: '#64748b' }, typeTextActive: { color: '#0f172a' },
+  typeRow: { flexDirection: 'row', gap: 8, marginTop: 6 }, typeBtn: { flex: 1, paddingVertical: 8, borderRadius: 8, alignItems: 'center', borderWidth: 1, borderColor: '#e2e8f0', backgroundColor: '#f8fafc' }, typeExpenseActive: { backgroundColor: '#ffe4e6', borderColor: '#e11d48' }, typeIncomeActive: { backgroundColor: '#d1fae5', borderColor: '#059669' }, typeText: { fontWeight: '800', fontSize: 12, color: '#64748b' }, typeTextActive: { color: '#0f172a' },
   banner: { backgroundColor: '#047857', borderRadius: 8, padding: 10, marginBottom: 10 }, bannerText: { color: '#fff', fontSize: 12, fontWeight: '700', textAlign: 'center' },
-  modalOverlay: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.6)', justifyContent: 'center', padding: 16 }, modalBox: { backgroundColor: '#fff', borderRadius: 16, padding: 16 },
-  modalTitle: { fontSize: 18, fontWeight: '800', color: '#0f172a' }, inputRow: { flexDirection: 'row', alignItems: 'center', borderColor: '#cbd5e1', borderWidth: 1, borderRadius: 8, paddingHorizontal: 8, marginTop: 8, backgroundColor: '#f8fafc' },
-  curr: { fontSize: 18, fontWeight: '800', color: '#0f766e', marginRight: 4 }, amountInput: { flex: 1, fontSize: 18, fontWeight: '800', color: '#0f172a', paddingVertical: 6 },
-  chip: { backgroundColor: '#f1f5f9', borderWidth: 1, borderColor: '#cbd5e1', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5, marginRight: 6 }, chipActive: { backgroundColor: '#0f766e', borderColor: '#0f766e' },
-  chipText: { fontSize: 11, fontWeight: '700', color: '#475569' }, chipTextActive: { color: '#fff' },
+  modalOverlay: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.6)', justifyContent: 'center', padding: 16 }, modalBox: { backgroundColor: '#fff', borderRadius: 16, padding: 16 }, modalTitle: { fontSize: 18, fontWeight: '800', color: '#0f172a' },
+  inputRow: { flexDirection: 'row', alignItems: 'center', borderColor: '#cbd5e1', borderWidth: 1, borderRadius: 8, paddingHorizontal: 8, marginTop: 8, backgroundColor: '#f8fafc' }, curr: { fontSize: 18, fontWeight: '800', color: '#0f766e', marginRight: 4 }, amountInput: { flex: 1, fontSize: 18, fontWeight: '800', color: '#0f172a', paddingVertical: 6 },
+  chip: { backgroundColor: '#f1f5f9', borderWidth: 1, borderColor: '#cbd5e1', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5, marginRight: 6 }, chipActive: { backgroundColor: '#0f766e', borderColor: '#0f766e' }, chipText: { fontSize: 11, fontWeight: '700', color: '#475569' }, chipTextActive: { color: '#fff' },
 });
