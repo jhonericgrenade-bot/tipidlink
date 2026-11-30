@@ -9,201 +9,241 @@ const doc = new jsPDF({
   format: 'a4',
 });
 
-// Colors
-const EMERALD = [15, 118, 110]; // #0f766e
-const EMERALD_DARK = [13, 90, 84];
-const SLATE = [15, 23, 42]; // #0f172a
-const MUTED = [71, 85, 105]; // #475569
-const LIGHT_BG = [248, 250, 252];
-const CARD_BG = [241, 245, 249];
-const BORDER = [203, 213, 225];
+// Color Scheme (No emojis, 100% clean typography)
+const PRIMARY = [15, 118, 110];       // Teal #0f766e
+const PRIMARY_DARK = [13, 90, 84];    // Dark Teal #0d5a54
+const TEXT_DARK = [15, 23, 42];       // Slate Dark #0f172a
+const TEXT_MUTED = [71, 85, 105];     // Slate Muted #475569
+const BG_LIGHT = [248, 250, 252];     // Slate 50 #f8fafc
+const BORDER_COLOR = [203, 213, 225]; // Border #cbd5e1
+const CALLOUT_BG = [240, 253, 250];   // Light Teal #f0fdfa
 
-let curY = 15;
+let curY = 14;
 
-function checkPage(needed = 25) {
-  if (curY + needed > 275) {
-    doc.addPage();
-    curY = 18;
-  }
-}
-
-// Header
-doc.setFillColor(...EMERALD);
+// 1. TOP HEADER BANNER
+doc.setFillColor(...PRIMARY);
 doc.rect(0, 0, 210, 26, 'F');
 
 doc.setFont('helvetica', 'bold');
 doc.setFontSize(14);
 doc.setTextColor(255, 255, 255);
-doc.text('TEAM RENE • TIPIDLINK MOBILE', 14, 11);
+doc.text('TEAM RENE - TIPIDLINK MOBILE APP', 14, 11);
 
 doc.setFont('helvetica', 'normal');
-doc.setFontSize(9);
+doc.setFontSize(8.5);
 doc.setTextColor(204, 251, 241);
-doc.text('MAD Assessment Q&A Defense & Code Navigation Guide (App.js)', 14, 18);
-doc.text('Target: Physical Phone Demo & Oral Defense', 196, 18, { align: 'right' });
+doc.text('MAD Assessment: Step-by-Step Defense Guide & Code Navigator (App.js)', 14, 18);
+doc.text('Framework: React Native / Expo Go | Author: TEAM RENE', 196, 18, { align: 'right' });
 
-curY = 33;
+curY = 32;
 
-function addSectionTitle(title, week) {
-  checkPage(20);
-  doc.setFillColor(...CARD_BG);
-  doc.roundedRect(14, curY, 182, 8, 2, 2, 'F');
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10.5);
-  doc.setTextColor(...EMERALD_DARK);
-  doc.text(`${week.toUpperCase()} • ${title.toUpperCase()}`, 18, curY + 5.5);
-  curY += 12;
-}
-
-function addQA(qNum, question, lines, explanation, speech) {
-  checkPage(35);
-  
-  // Question Box
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9.5);
-  doc.setTextColor(...SLATE);
-  doc.text(`Q${qNum}: ${question}`, 14, curY);
-  curY += 4.5;
-
-  // Code Line Box
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.5);
-  doc.setTextColor(...EMERALD);
-  doc.text(`📍 CODE LOCATION: mobile/App.js -> ${lines}`, 14, curY);
-  curY += 4.5;
-
-  // Explanation
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.5);
-  doc.setTextColor(...MUTED);
-  const expLines = doc.splitTextToSize(`• Technical Logic: ${explanation}`, 182);
-  doc.text(expLines, 14, curY);
-  curY += expLines.length * 4;
-
-  // Speech Box (What to say to Sir)
-  const speechLines = doc.splitTextToSize(`🗣️ Answer to Sir: "${speech}"`, 176);
-  const speechHeight = speechLines.length * 3.8 + 5;
-  checkPage(speechHeight + 5);
-
-  doc.setFillColor(236, 253, 245);
-  doc.setDrawColor(...BORDER);
-  doc.roundedRect(14, curY, 182, speechHeight, 1.5, 1.5, 'FD');
-
-  doc.setFont('helvetica', 'italic');
-  doc.setFontSize(8);
-  doc.setTextColor(4, 120, 87);
-  doc.text(speechLines, 17, curY + 4);
-
-  curY += speechHeight + 5;
-}
-
-// 1. WEEK 1: NAVIGATION
-addSectionTitle('Navigation Stack & Parameter Passing', 'Week 1');
-addQA(
-  1,
-  'Anong library ang gamit sa navigation at paano ito naka-setup?',
-  'Line 9 at Lines 425–446',
-  'Gumamit ng @react-navigation/native-stack. In-initialize ang Stack navigator sa Line 9 at binalot sa NavigationContainer sa MainNavigator (Line 425). Naglalaman ng 7 screens: Dashboard, Transactions, Details, CurrencyRates, Budgets, Bills, at Savings.',
-  'Sir, we used @react-navigation/native-stack. We configured a Stack.Navigator inside NavigationContainer with 7 screens, enabling native transitions, deep routing, and automated header back navigation.'
-);
-
-addQA(
-  2,
-  'Paano kayo nagpapasa ng parameters sa pagitan ng screens?',
-  'Line 212 (Passing) at Line 238 (Receiving)',
-  'Sa Line 212 (Transactions), ipinapasa ang ID via navigation.navigate(\'Transaction Details\', { id: item.id }). Sa Line 238 (Details), tinatanggap ito gamit ang route.params.id para hanapin ang record.',
-  'Sir, we pass the record ID using navigation.navigate with an id payload, and the Details screen accesses it using route.params.id to display the selected transaction data.'
-);
-
-// 2. WEEK 2: API INTEGRATION
-addSectionTitle('Live FX REST API Integration & Offline Cache', 'Week 2');
-addQA(
-  3,
-  'Saan galing ang API at paano hinandle ang loading at errors?',
-  'Lines 277–305 (function CurrencyRates)',
-  'Gumagamit ng standard fetch(\'https://open.er-api.com/v6/latest/PHP\') sa Line 282. May ActivityIndicator sa Line 300 habang loading=true, at may try-catch block para saluhin ang network errors.',
-  'Sir, we integrated a public foreign exchange REST API using asynchronous fetch(). It has full state management with an ActivityIndicator during loading and a catch block for error resilience.'
-);
-
-addQA(
-  4,
-  'Paano gumagana ang Offline Caching ng API data?',
-  'Line 285 (Save) at Lines 287–290 (Offline Fallback)',
-  'Pagka-fetch, sine-save ang rates sa AsyncStorage gamit ang key K.FX (Line 285). Kapag offline ang phone, babasahin ang lumang cache galing sa storage (Line 287) kaya gumagana pa rin ang converter.',
-  'Sir, every successful API response is cached to AsyncStorage. If the network drops, the app gracefully loads the cached rates so the currency calculator remains fully operational offline.'
-);
-
-// 3. WEEK 3: DATABASE INTEGRATION
-addSectionTitle('Offline-First Local Database (AsyncStorage)', 'Week 3');
-addQA(
-  5,
-  'Anong database ang gamit at paano nagse-save ang data?',
-  'Line 11 (Keys) at Lines 35–43 (StoreProvider & save utility)',
-  'Gumagamit ng @react-native-async-storage/async-storage. Naka-store under keys tl_tx, tl_bills, tl_bg, tl_sav, at tl_user. Ang save() helper (Line 43) ay nagse-serialize ng state to JSON strings papuntang device storage.',
-  'Sir, we implemented an offline-first embedded database using AsyncStorage. It serializes transactions, bills, and budgets into JSON and commits them directly to native phone storage.'
-);
-
-addQA(
-  6,
-  'Bakit AsyncStorage at hindi MySQL / phpMyAdmin ang ginamit?',
-  'Architecture Decision',
-  'Sa Mobile App Development, prayoridad ang Offline-First para gumana ang app sa palengke o mall kahit walang Wi-Fi o data. Ang AsyncStorage ay standard NoSQL local database para sa React Native.',
-  'Sir, mobile applications require offline-first availability. MySQL requires a remote connection that fails when offline. AsyncStorage keeps data local, fast, and 100% accessible anytime.'
-);
-
-// 4. WEEK 4: AUTHENTICATION
-addSectionTitle('User Authentication & Session Management', 'Week 4');
-addQA(
-  7,
-  'Paano pinoprotektahan ang mga screens kapag hindi pa naka-login?',
-  'Lines 430–444 (Conditional Routing) at Lines 130–155 (Login)',
-  'Sa MainNavigator (Line 430), kapag user === null, Login screen lang ang naka-render. Kapag naka-login na (user !== null), saka lang magma-mount ang Dashboard at ibang screens. Naka-save ang session sa tl_user.',
-  'Sir, we use React Navigation conditional auth routing. If user is null, only the Login screen is mounted. Once authenticated, the session is saved to storage and dashboard screens become accessible.'
-);
-
-// 5. CORE FINANCIAL LOGIC
-addSectionTitle('Financial Math, Bill Payment & Budget Linking', 'Core Logic');
-addQA(
-  8,
-  'Paano naco-compute ang Remaining Family Funds sa Dashboard?',
-  'Lines 159–161 (Dashboard)',
-  'Kinakalkula gamit ang JavaScript array filter() at reduce(): income = suma ng Income tx, expense = suma ng Expense tx, remaining = income - expense.',
-  'Sir, we dynamically calculate funds using array filter and reduce. Remaining balance equals total income minus total expenses.'
-);
-
-addQA(
-  9,
-  'Bakit bumabawas ang pera at gumagalaw ang budget kapag nagbayad ng bill?',
-  'Lines 55–68 (payBill)',
-  'Sa Line 64, ang payBill() ay awtomatikong gumagawa ng Expense transaction na may matching category (Electricity, Water, etc.). Dahil naging Expense tx ito, awtomatikong bababa ang funds sa Dashboard at gagalaw ang budget progress bar.',
-  'Sir, paying a bill automatically generates a linked Expense transaction with category matching. This reduces the Dashboard Family Funds and updates the corresponding budget meter in real-time.'
-);
-
-// 6. LIVE DEMO QUICK REFERENCE TABLE
-checkPage(50);
-doc.setFillColor(...CARD_BG);
-doc.roundedRect(14, curY, 182, 8, 2, 2, 'F');
+// SECTION 1: QUICK CODE NAVIGATOR TABLE
 doc.setFont('helvetica', 'bold');
-doc.setFontSize(10.5);
-doc.setTextColor(...EMERALD_DARK);
-doc.text('LIVE DEMO CHEAT SHEET (WHAT TO TAP ON PHONE)', 18, curY + 5.5);
-curY += 12;
+doc.setFontSize(11);
+doc.setTextColor(...PRIMARY_DARK);
+doc.text('1. QUICK CODE NAVIGATOR (MOBILE/APP.JS AT A GLANCE)', 14, curY);
+curY += 4;
 
-const tableData = [
-  ['Week 1: Navigation', 'Pindutin ang Transactions -> Pindutin ang kahit anong item -> Bukas ang Details with route.params.id -> Pindutin ang Header Back Arrow.'],
-  ['Week 2: API Integration', 'Pindutin ang Live FX Rates -> Pindutin ang Refresh Rates (ipakita ang loading spinner) -> Mag-type ng 5000 sa currency converter.'],
-  ['Week 3: Database', 'Mag-add ng transaction (Pamasahe - 50) -> I-force close / swipe up ang Expo Go sa phone -> Buksan ulit: nandoon pa rin ang data!'],
-  ['Week 4: Authentication', 'Pindutin ang Logout button sa Dashboard -> Ipakita ang Login screen -> Pindutin ang Demo Login (Maria Santos) para makapasok.'],
+const navHeaders = ['Milestone / Feature', 'Line in App.js', 'Core Function / Identifier', 'Purpose / What It Does'];
+const navRows = [
+  ['Week 1: Navigation Stack', 'Line 9 & Lines 425-446', 'createNativeStackNavigator()', 'Manages the 7 core screens and native back transitions'],
+  ['Week 1: Parameter Passing', 'Line 212 & Line 238', 'navigation.navigate & route.params.id', 'Transfers clicked transaction ID to the Details screen'],
+  ['Week 2: Live REST API', 'Lines 277-305', 'fetch(open.er-api.com/v6/latest/PHP)', 'Retrieves real-time foreign exchange currency rates'],
+  ['Week 2: Offline API Cache', 'Line 285 & Lines 287-290', 'AsyncStorage.setItem(K.FX, ...)', 'Caches rates so currency converter works offline'],
+  ['Week 3: Database Storage', 'Line 11 & Lines 35-43', 'AsyncStorage (K.TX, K.BILLS, etc.)', 'Embedded NoSQL key-value persistence for all data'],
+  ['Week 4: Authentication', 'Lines 130-155 & 430-444', 'function Login() & user state', 'Conditional auth routing & Quick Demo Login'],
+  ['Financial Math (Funds)', 'Lines 159-161', 'income - expense = remaining', 'Calculates Family Funds using array filter & reduce'],
+  ['Bill Payment Auto-Deduct', 'Lines 55-68', 'payBill(id) -> new Expense tx', 'Deducts money from funds & updates budget category'],
+  ['Dynamic Budget Tracker', 'Lines 338-340', 'spent / b.limit * 100', 'Calculates category expense utilization in real time']
 ];
 
 autoTable(doc, {
   startY: curY,
-  head: [['Milestone', 'Live Demo Action on Mobile Phone']],
-  body: tableData,
+  head: [navHeaders],
+  body: navRows,
   theme: 'grid',
-  headStyles: { fillColor: [...EMERALD], textColor: 255, fontSize: 8.5, fontStyle: 'bold' },
-  bodyStyles: { textColor: [...SLATE], fontSize: 8, cellPadding: 3 },
-  columnStyles: { 0: { cellWidth: 42, fontStyle: 'bold' }, 1: { cellWidth: 140 } },
+  headStyles: { fillColor: PRIMARY, textColor: 255, fontStyle: 'bold', fontSize: 7.5 },
+  bodyStyles: { textColor: TEXT_DARK, fontSize: 7, cellPadding: 2, lineColor: BORDER_COLOR, lineWidth: 0.15 },
+  columnStyles: {
+    0: { cellWidth: 38, fontStyle: 'bold' },
+    1: { cellWidth: 32, textColor: PRIMARY_DARK, fontStyle: 'bold' },
+    2: { cellWidth: 48 },
+    3: { cellWidth: 64 }
+  },
+  margin: { left: 14, right: 14 }
+});
+
+curY = doc.lastAutoTable.finalY + 8;
+
+// SECTION 2: WEEKLY ORAL DEFENSE Q&A (THE 4 SYLLABUS TASKS)
+doc.setFont('helvetica', 'bold');
+doc.setFontSize(11);
+doc.setTextColor(...PRIMARY_DARK);
+doc.text('2. ORAL DEFENSE Q&A: WEEKLY SYLLABUS MILESTONES', 14, curY);
+curY += 4;
+
+const qaHeaders = ['Week / Question', 'Code Location', 'Technical Explanation', 'Exact Answer to Say to Sir'];
+const qaRows = [
+  // Week 1
+  [
+    'WEEK 1: NAVIGATION\n\nQ1: Anong library ang gamit sa navigation at paano ito naka-setup?',
+    'mobile/App.js\n\nLine 9 &\nLines 425-446',
+    'Gumamit ng @react-navigation/native-stack. In-initialize ang Stack sa Line 9 at binalot sa NavigationContainer sa Line 425. May 7 screens: Dashboard, Transactions, Details, FX Rates, Budgets, Bills, at Savings.',
+    '"Sir, we used React Navigation Native Stack. We wrapped the application inside NavigationContainer and configured Stack.Navigator to manage 7 distinct screens with native back transitions and headers."'
+  ],
+  [
+    'WEEK 1: PARAMETER PASSING\n\nQ2: Paano nagpapasa ng data o parameters sa pagitan ng screens?',
+    'mobile/App.js\n\nLine 212 (Send)\nLine 238 (Read)',
+    'Sa Transactions screen (Line 212), ipinapasa ang record ID via:\nnavigation.navigate(\'Transaction Details\', { id: item.id }).\nSa Details screen (Line 238), binabasa ito via route.params.id.',
+    '"Sir, we pass the clicked transaction ID through navigation.navigate with an ID payload. The Transaction Details screen receives it using route.params.id to look up and render the selected record."'
+  ],
+  // Week 2
+  [
+    'WEEK 2: API INTEGRATION\n\nQ3: Saan galing ang API at paano hinandle ang loading at errors?',
+    'mobile/App.js\n\nLines 277-305\n(CurrencyRates)',
+    'Gumagamit ng standard fetch(\'https://open.er-api.com/v6/latest/PHP\') sa Line 282. May ActivityIndicator spinner sa Line 300 habang loading=true, at may catch block para saluhin ang network errors.',
+    '"Sir, we consume a live public exchange rates REST API using asynchronous fetch(). An ActivityIndicator displays during loading, and if the network fails, a catch block handles the error gracefully."'
+  ],
+  [
+    'WEEK 2: OFFLINE CACHE\n\nQ4: Paano gumagana ang Offline Caching ng API data?',
+    'mobile/App.js\n\nLine 285 (Save)\nLines 287-290 (Read)',
+    'Pagka-fetch, sine-save ang rates sa AsyncStorage (Line 285). Kapag offline ang cellphone, awtomatikong babasahin ang dating naka-save na rates sa storage (Line 287) kaya functional pa rin ang converter.',
+    '"Sir, every successful API fetch caches the exchange rates to AsyncStorage. When offline, the app automatically falls back to the saved rates so the currency calculator still functions."'
+  ],
+  // Week 3
+  [
+    'WEEK 3: DATABASE\n\nQ5: Anong database ang gamit at paano nagse-save ang data?',
+    'mobile/App.js\n\nLine 11 (Keys)\nLines 35-43 (Save)',
+    'Gumagamit ng @react-native-async-storage/async-storage. Naka-store under keys tl_tx, tl_bills, tl_bg, at tl_sav. Ang save() utility (Line 43) ay nagse-serialize ng records into JSON sa local phone storage.',
+    '"Sir, our database is powered by AsyncStorage, an embedded NoSQL key-value database for React Native. Our save utility serializes data into JSON and commits it directly to sandboxed local storage."'
+  ],
+  [
+    'WEEK 3: ARCHITECTURE\n\nQ6: Bakit AsyncStorage at hindi MySQL o phpMyAdmin ang gamit?',
+    'Architecture Decision\n\n(Mobile Standard)',
+    'Sa Mobile App Development, prayoridad ang Offline-First architecture para functional ang app kahit walang Wi-Fi sa palengke. Ang AsyncStorage ay zero-latency at hindi nagka-crash kapag walang signal.',
+    '"Sir, in mobile engineering, best practice is Offline-First architecture. Remote MySQL fails when cellular signal drops. AsyncStorage ensures the app is 100% accessible even with zero internet."'
+  ],
+  // Week 4
+  [
+    'WEEK 4: AUTHENTICATION\n\nQ7: Paano gumagana ang authentication at paano napoprotektahan ang screens?',
+    'mobile/App.js\n\nLines 130-155\nLines 430-444',
+    'Conditional Routing pattern: kung user === null, Login screen lang ang naka-mount (Line 430). Kapag naka-login, saka lang magbubukas ang Dashboard. Naka-save ang active session sa storage (tl_user).',
+    '"Sir, we use React Navigation conditional auth routing. If user session is null, only the Login screen is mounted. Once authenticated, session state is persisted and dashboard screens become accessible."'
+  ]
+];
+
+autoTable(doc, {
+  startY: curY,
+  head: [qaHeaders],
+  body: qaRows,
+  theme: 'grid',
+  headStyles: { fillColor: PRIMARY, textColor: 255, fontStyle: 'bold', fontSize: 7.5 },
+  bodyStyles: { textColor: TEXT_DARK, fontSize: 7, cellPadding: 2.5, lineColor: BORDER_COLOR, lineWidth: 0.15 },
+  columnStyles: {
+    0: { cellWidth: 42, fontStyle: 'bold' },
+    1: { cellWidth: 28, textColor: PRIMARY_DARK, fontStyle: 'bold' },
+    2: { cellWidth: 54 },
+    3: { cellWidth: 58, textColor: [4, 120, 87] }
+  },
+  margin: { left: 14, right: 14 }
+});
+
+curY = doc.lastAutoTable.finalY + 8;
+
+// SECTION 3: CORE FINANCIAL LOGIC DEFENSE
+if (curY > 230) { doc.addPage(); curY = 16; }
+
+doc.setFont('helvetica', 'bold');
+doc.setFontSize(11);
+doc.setTextColor(...PRIMARY_DARK);
+doc.text('3. CORE FINANCIAL CALCULATIONS & LEDGER INTEGRATION', 14, curY);
+curY += 4;
+
+const mathHeaders = ['Feature / Calculation', 'Code Lines in App.js', 'Code Implementation Details', 'What to Explain to Sir'];
+const mathRows = [
+  [
+    'Remaining Family Funds Computation',
+    'Lines 159-161\n(Dashboard)',
+    'const income = items.filter(x => x.type === \'Income\').reduce((a, x) => a + x.amount, 0);\nconst expense = items.filter(x => x.type === \'Expense\').reduce((a, x) => a + x.amount, 0);\nconst remaining = income - expense;',
+    '"Sir, we dynamically calculate funds using JavaScript array filter and reduce methods. Remaining funds equal total income minus total expenses in real time."'
+  ],
+  [
+    'Bill Payment Auto-Deduction & Budget Sync',
+    'Lines 55-68\n(payBill)',
+    'Sa Line 64, ang payBill() ay awtomatikong gumagawa ng Expense transaction na may tamang category (Electricity, Water, etc.). Nababawasan ang Remaining Funds at gumagalaw ang matching Budget bar.',
+    '"Sir, paying a bill automatically generates a linked Expense transaction with category mapping. This deducts from Family Funds and updates the corresponding budget tracker simultaneously."'
+  ],
+  [
+    'Dynamic Monthly Budget Utilization',
+    'Lines 338-340\n(Budgets)',
+    'Kino-compute ang nagastos gamit ang filter() sa transactions matching b.category. Kinukuha ang percentage: (spent / b.limit) * 100. Kapag lumagpas, lumalabas ang warning alert.',
+    '"Sir, our budget meter dynamically aggregates all matching expenses and calculates percentage utilization. If expenses exceed the limit, it flags an over-budget visual alert."'
+  ]
+];
+
+autoTable(doc, {
+  startY: curY,
+  head: [mathHeaders],
+  body: mathRows,
+  theme: 'grid',
+  headStyles: { fillColor: PRIMARY, textColor: 255, fontStyle: 'bold', fontSize: 7.5 },
+  bodyStyles: { textColor: TEXT_DARK, fontSize: 7, cellPadding: 2.5, lineColor: BORDER_COLOR, lineWidth: 0.15 },
+  columnStyles: {
+    0: { cellWidth: 42, fontStyle: 'bold' },
+    1: { cellWidth: 28, textColor: PRIMARY_DARK, fontStyle: 'bold' },
+    2: { cellWidth: 54 },
+    3: { cellWidth: 58, textColor: [4, 120, 87] }
+  },
+  margin: { left: 14, right: 14 }
+});
+
+curY = doc.lastAutoTable.finalY + 8;
+
+// SECTION 4: LIVE DEMO CHECKLIST (WHAT TO TAP ON PHONE)
+if (curY > 230) { doc.addPage(); curY = 16; }
+
+doc.setFont('helvetica', 'bold');
+doc.setFontSize(11);
+doc.setTextColor(...PRIMARY_DARK);
+doc.text('4. LIVE DEMO CHECKLIST: EXACT PHONE ACTIONS FOR EACH MILESTONE', 14, curY);
+curY += 4;
+
+const demoHeaders = ['Milestone to Demo', 'Step-by-Step Buttons to Press on Phone', 'What Sir Will See on Screen'];
+const demoRows = [
+  [
+    'Week 1: Navigation & Params',
+    '1. Pindutin ang [Transactions] sa dashboard.\n2. Pindutin ang kahit anong transaction sa listahan (e.g. Puregold Groceries).\n3. Pindutin ang [< Back] arrow sa upper-left header.',
+    'Lilipat ang screen sa Transaction Details kung saan ipinasa ang unique record ID. Pindot ng back, babalik sa Transactions list nang walang lag.'
+  ],
+  [
+    'Week 2: Live FX REST API',
+    '1. Pindutin ang [Live FX Rates] sa dashboard.\n2. Pindutin ang [Refresh Rates] button sa taas.\n3. Mag-type ng 5000 sa Currency Converter input field.',
+    'Lalabas ang ActivityIndicator loading spinner habang nagfe-fetch galing sa open.er-api.com. Magko-compute agad ng live USD, EUR, at JPY equivalents.'
+  ],
+  [
+    'Week 3: Database Persistence',
+    '1. Pindutin ang [Transactions] -> [Add Income or Expense].\n2. Mag-type ng "Pamasahe - 50", i-save.\n3. I-swipe up ang Expo Go para i-force close / i-kill ang app sa phone.\n4. Buksan ulit ang Expo Go sa phone.',
+    'Pagbukas ulit ng app, nandoon pa rin ang "Pamasahe - 50"! Patunay ito na naka-save ang records sa AsyncStorage local storage at hindi sa temporary memory lang.'
+  ],
+  [
+    'Week 4: Authentication',
+    '1. Sa Dashboard, pindutin ang [Logout] button sa upper-right.\n2. I-confirm ang sign out dialog.\n3. Sa Login screen, pindutin ang [Demo Login (Maria Santos)].',
+    'Babalik agad sa Login screen (protektado ang dashboard). Pagpindot ng Demo Login, isang tap lang ay agad makakapasok ulit sa Dashboard.'
+  ]
+];
+
+autoTable(doc, {
+  startY: curY,
+  head: [demoHeaders],
+  body: demoRows,
+  theme: 'grid',
+  headStyles: { fillColor: PRIMARY, textColor: 255, fontStyle: 'bold', fontSize: 7.5 },
+  bodyStyles: { textColor: TEXT_DARK, fontSize: 7, cellPadding: 2.5, lineColor: BORDER_COLOR, lineWidth: 0.15 },
+  columnStyles: {
+    0: { cellWidth: 38, fontStyle: 'bold' },
+    1: { cellWidth: 74 },
+    2: { cellWidth: 70, textColor: [4, 120, 87] }
+  },
   margin: { left: 14, right: 14 }
 });
 
@@ -214,16 +254,16 @@ for (let i = 1; i <= totalPages; i++) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(148, 163, 184);
-  doc.text('TEAM RENE • TipidLink Mobile (MAD Final Assessment Guide)', 14, 288);
+  doc.text('TEAM RENE - TipidLink Mobile (MAD Final Assessment & Defense Manual)', 14, 288);
   doc.text(`Page ${i} of ${totalPages}`, 196, 288, { align: 'right' });
 }
 
-// Save PDF
-const outPath = path.join(__dirname, '..', 'mobile', 'TEAM_RENE_MAD_DEFENSE_STUDY_GUIDE.pdf');
-const publicPath = path.join(__dirname, '..', 'public', 'TEAM_RENE_MAD_DEFENSE_STUDY_GUIDE.pdf');
+// Write to files
+const outMobile = path.join(__dirname, '..', 'mobile', 'TEAM_RENE_MAD_DEFENSE_STUDY_GUIDE.pdf');
+const outPublic = path.join(__dirname, '..', 'public', 'TEAM_RENE_MAD_DEFENSE_STUDY_GUIDE.pdf');
 
-const pdfBytes = doc.output('arraybuffer');
-fs.writeFileSync(outPath, Buffer.from(pdfBytes));
-fs.writeFileSync(publicPath, Buffer.from(pdfBytes));
+const pdfBuffer = Buffer.from(doc.output('arraybuffer'));
+fs.writeFileSync(outMobile, pdfBuffer);
+fs.writeFileSync(outPublic, pdfBuffer);
 
-console.log(`PDF successfully generated at: ${outPath} (${(pdfBytes.byteLength / 1024).toFixed(1)} KB)`);
+console.log(`Clean PDF generated successfully: ${outMobile} (${(pdfBuffer.length / 1024).toFixed(1)} KB, ${totalPages} pages)`);
