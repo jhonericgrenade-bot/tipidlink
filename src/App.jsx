@@ -14,6 +14,7 @@ import { LoadingSpinner } from './components/LoadingSpinner';
 // Pages
 import { DashboardPage } from './pages/DashboardPage';
 import { TransactionsPage } from './pages/TransactionsPage';
+import { TransactionDetailsPage } from './pages/TransactionDetailsPage';
 import { BudgetsPage } from './pages/BudgetsPage';
 import { BillsPage } from './pages/BillsPage';
 import { SavingsPage } from './pages/SavingsPage';
@@ -54,6 +55,7 @@ const ProtectedLayout = () => {
           <Routes>
             <Route path="/" element={<DashboardPage />} />
             <Route path="/transactions" element={<TransactionsPage />} />
+            <Route path="/transactions/:transactionId" element={<TransactionDetailsPage />} />
             <Route path="/budgets" element={<BudgetsPage />} />
             <Route path="/bills" element={<BillsPage />} />
             <Route path="/savings" element={<SavingsPage />} />

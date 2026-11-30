@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useFinance } from '../contexts/FinanceContext';
 import { useHousehold } from '../contexts/HouseholdContext';
 import { usePremium } from '../contexts/PremiumContext';
@@ -13,6 +14,7 @@ import {
   ArrowUpRight,
   Trash2,
   Edit2,
+  Eye,
   Download,
   AlertCircle,
   Tag,
@@ -24,6 +26,7 @@ export const TransactionsPage = () => {
   const { ledgerTransactions: transactions, categories, addTransaction, updateTransaction, deleteTransaction } = useFinance();
   const { currentHousehold } = useHousehold();
   const { isPremium, openUpgradeModal } = usePremium();
+  const navigate = useNavigate();
 
   // Search & Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -416,6 +419,14 @@ export const TransactionsPage = () => {
 
                     <td className="py-3 px-4 text-center">
                       <div className="flex items-center justify-center gap-1">
+                        <button
+                          onClick={() => navigate(`/transactions/${tx.id}`, { state: { transaction: tx } })}
+                          className="rounded-lg p-1.5 text-slate-400 hover:bg-emerald-50 hover:text-emerald-700 active-press transition cursor-pointer"
+                          title={`View details for ${tx.description}`}
+                          aria-label={`View details for ${tx.description}`}
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                        </button>
                         {tx.is_bill_payment ? (
                           <span className="text-[10px] font-semibold text-slate-400" title="Manage this payment from the Bills page">
                             Bill payment

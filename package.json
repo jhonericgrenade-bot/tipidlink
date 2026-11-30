@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "mobile": "npm --prefix mobile start",
+    "mobile:tunnel": "npm --prefix mobile run start -- --tunnel ngrok",
     "build": "vite build",
     "lint": "oxlint",
     "test": "node --test",
